@@ -1,5 +1,5 @@
-const CACHE = 'abridino-v1';
-const FILES = ['./', './index.html', './styles.css', './store.js', './app.js', './manifest.webmanifest', './icon-180.png', './icon-192.png', './icon-512.png', './assets/abridino-logo.svg', './assets/abridino-favicon.svg'];
+const CACHE = 'abridino-v2';
+const FILES = ['./', './index.html', './styles.css', './store.js', './core.js', './finance.js', './modules.js', './travel.js', './insights.js', './manifest.webmanifest', './icon-180.png', './icon-192.png', './icon-512.png', './assets/abridino-logo.svg', './assets/abridino-favicon.svg', './assets/abridino-symbol.svg'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));
@@ -17,7 +17,7 @@ self.addEventListener('activate', e => {
 self.addEventListener('fetch', e => {
   if (e.request.method !== 'GET' || new URL(e.request.url).origin !== location.origin) return;
   e.respondWith(
-    fetch(e.request)
+    fetch(e.request, {cache: 'no-cache'})
       .then(r => {
         const copy = r.clone();
         caches.open(CACHE).then(c => c.put(e.request, copy));

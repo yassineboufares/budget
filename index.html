@@ -4,42 +4,51 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>ABRIDINO</title>
+<meta name="description" content="ABRIDINO — PLAN YOUR PATH. مساحة شخصية للمهام، الفلوس، الأهداف، السفر، المحتوى والخدمة.">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
-<link rel="icon" href="assets/abridino-favicon.svg" type="image/svg+xml">
+<link rel="icon" href="assets/abridino-favicon.svg?v=2" type="image/svg+xml">
 <link rel="icon" href="icon-192.png" type="image/png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="ABRIDINO">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#111517">
-<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="styles.css?v=2">
 </head>
 <body>
-<div class="wrap">
-  <header class="top">
-    <img src="assets/abridino-logo.svg" alt="ABRIDINO">
-    <span class="mut" id="today-label" style="font-size:14px"></span>
+<aside class="side" aria-label="الأقسام">
+  <a href="#today" class="side-logo"><img src="assets/abridino-logo.svg?v=2" alt="ABRIDINO"></a>
+  <nav id="sidenav"></nav>
+</aside>
+
+<div class="shell">
+  <header class="top wrap">
+    <a href="#today" class="logo"><img src="assets/abridino-logo.svg?v=2" alt="ABRIDINO"></a>
+    <button class="icbtn" data-nav="more" aria-label="كل الأقسام"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
   </header>
+  <main class="wrap" id="view" aria-live="polite"></main>
 </div>
 
-<main class="wrap">
-  <section class="view" id="v-today"></section>
-  <section class="view" id="v-finance" hidden></section>
-  <section class="view" id="v-settings" hidden></section>
-</main>
-
-<nav class="tabs" aria-label="الأقسام">
-  <button data-v="today"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>اليوم</button>
-  <button data-v="finance"><svg viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="13" rx="3"/><path d="M2 10h20M16 15h2"/></svg>المالية</button>
-  <button data-v="settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>الإعدادات</button>
-</nav>
+<nav class="tabs" id="tabs" aria-label="الأقسام الرئيسية"></nav>
 
 <div class="sheet" id="sheet" role="dialog" aria-modal="true"><div class="panel" id="panel"></div></div>
 <div class="toast" id="toast" role="status"><span id="tmsg"></span><button id="undo" hidden>رجّعها</button></div>
 <input type="file" id="file" accept=".json,application/json" hidden>
 
-<script src="store.js"></script>
-<script src="app.js"></script>
+<script src="store.js?v=2"></script>
+<script src="core.js?v=2"></script>
+<script>
+  // build navigation from one list so sidebar, tabs and "more" stay consistent
+  (function () {
+    var short = {today: 'اليوم', tasks: 'المهام', finance: 'المالية', travel: 'السفر'};
+    document.getElementById('sidenav').innerHTML = A.NAV.map(function (n) { return '<a href="#' + n[0] + '" data-nav="' + n[0] + '">' + A.icon(n[0]) + '<span>' + n[1] + '</span></a>'; }).join('');
+    document.getElementById('tabs').innerHTML = A.TABS.map(function (k) { return '<button data-nav="' + k + '">' + A.icon(k) + '<span>' + short[k] + '</span></button>'; }).join('') + '<button data-nav="more">' + A.icon('more') + '<span>المزيد</span></button>';
+  })();
+</script>
+<script src="finance.js?v=2"></script>
+<script src="modules.js?v=2"></script>
+<script src="travel.js?v=2"></script>
+<script src="insights.js?v=2"></script>
 </body>
 </html>
