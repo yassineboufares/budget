@@ -27,7 +27,7 @@ A.safeUrl = u => /^https?:\/\//i.test(String(u || '').trim()) ? String(u).trim()
 A.ytId = u => { const m = String(u || '').match(/(?:youtu\.be\/|v=|shorts\/|embed\/)([\w-]{11})/); return m ? m[1] : ''; };
 
 // ---------- data ----------
-A.TYPES = ['tx','cat','recurring','debt','goal','saving','task','lgoal','project','journal','note','trip','card','video','client','job','service','learn','review'];
+A.TYPES = ['tx','cat','recurring','debt','goal','saving','task','lgoal','project','journal','note','board','trip','city','card','video','client','job','service','learn','session','review'];
 A.S = {meta: {}};
 A.load = async () => {
   const S = {meta: {}}; A.TYPES.forEach(t => S[t] = []);
@@ -41,12 +41,12 @@ A.setMeta = async (key, value) => { await Store.put({id: 'meta:' + key, type: 'm
 A.get = (type, id) => (A.S[type] || []).find(x => x.id === id);
 
 // ---------- links between modules: rel = "type:id" ----------
-A.REL = {lgoal: 'هدف', project: 'مشروع', trip: 'سفر', video: 'فيديو', job: 'خدمة', client: 'كليان', learn: 'تعلم', task: 'مهمة'};
+A.REL = {lgoal: 'هدف', project: 'مشروع', trip: 'سفر', city: 'مدينة', video: 'فيديو', job: 'خدمة', client: 'كليان', learn: 'تعلم', task: 'مهمة', board: 'لوحة'};
 A.relRec = rel => { if (!rel) return null; const i = rel.indexOf(':'); return A.get(rel.slice(0, i), rel.slice(i + 1)); };
 A.relLabel = rel => { const r = A.relRec(rel); return r ? A.REL[r.type] + ': ' + (r.title || r.name || '') : ''; };
 A.relOptions = (types, skip) => [['', '— بلا ربط —']].concat(...types.map(t => (A.S[t] || []).filter(r => r.id !== skip && !r.archived).map(r => [t + ':' + r.id, A.REL[t] + ': ' + (r.title || r.name || '')])));
 A.related = (type, id, onlyType) => A.TYPES.flatMap(t => onlyType && t !== onlyType ? [] : A.S[t].filter(r => r.rel === type + ':' + id));
-A.routeOf = r => ({trip: 'trip/', lgoal: 'item/lgoal/', project: 'item/project/', video: 'item/video/', job: 'item/job/', client: 'item/client/', learn: 'item/learn/', note: 'item/note/', journal: 'item/journal/'}[r.type] || '') + r.id;
+A.routeOf = r => ({trip: 'trip/', board: 'board/', city: 'item/city/', lgoal: 'item/lgoal/', project: 'item/project/', video: 'item/video/', job: 'item/job/', client: 'item/client/', learn: 'item/learn/', note: 'item/note/', journal: 'item/journal/'}[r.type] || '') + r.id;
 
 // ---------- navigation ----------
 const I = A.ICONS = {
@@ -77,7 +77,7 @@ A.current = () => cur;
 A.go = h => { if (location.hash.slice(1) === h) A.render(); else location.hash = h; };
 A.render = () => {
   const p = A.pages[cur.name] || A.pages.today;
-  A.after = [];
+  A.after = []; if (A.hideTip) A.hideTip(); if (A.closeMenu) A.closeMenu();
   const html = p.render(cur.arg);
   if (typeof html === 'string') $('view').innerHTML = html;
   const navKey = p.nav || cur.name;
@@ -130,6 +130,7 @@ A.openForm = ({title, fields, data = {}, onSave, onDelete, extra = []}) => {
         const o = f.type === 'rel' ? A.relOptions(f.types, data.id) : opts;
         return '<label class="fld">' + lab + '<select id="g-' + f.k + '">' + o.map(x => '<option value="' + esc(x[0]) + '"' + (String(x[0]) === String(v) ? ' selected' : '') + '>' + esc(x[1]) + '</option>').join('') + '</select>' + hint + '</label>';
       }
+      case 'rich': return '<div class="fld">' + lab + '<div class="rtb" role="toolbar">' + [['bold', '<b>B</b>'], ['italic', '<i>I</i>'], ['h', 'عنوان'], ['ul', '• لائحة'], ['ol', '1. لائحة'], ['q', '❝'], ['mark', 'تسطير']].map(x => '<button type="button" data-rt="' + x[0] + '" data-for="g-' + f.k + '">' + x[1] + '</button>').join('') + '</div><div class="rte" contenteditable="true" id="g-' + f.k + '" data-ph="' + esc(f.ph || 'كتب…') + '">' + A.sanitize(v) + '</div>' + hint + '</div>';
       case 'check': return '<label class="fld chk"><input type="checkbox" id="g-' + f.k + '"' + (v ? ' checked' : '') + '><span>' + f.label + '</span></label>';
       case 'textarea': return '<label class="fld">' + lab + '<textarea id="g-' + f.k + '"' + (f.ph ? ' placeholder="' + esc(f.ph) + '"' : '') + (f.rows ? ' rows="' + f.rows + '"' : '') + '>' + esc(v) + '</textarea>' + hint + '</label>';
       case 'checklist': st.list[f.k] = (Array.isArray(v) ? v : []).map(x => ({t: x.t, d: !!x.d})); return '<div class="fld">' + lab + '<div id="g-' + f.k + '">' + listHtml(f.k) + '</div><button type="button" class="btn sm" data-cla="' + f.k + '">+ زيد عنصر</button>' + hint + '</div>';
@@ -169,6 +170,7 @@ A.openForm = ({title, fields, data = {}, onSave, onDelete, extra = []}) => {
       const el = $('g-' + f.k), num = f.type === 'amount' || f.type === 'number' || f.type === 'percent';
       if (f.type === 'checklist') { syncList(f.k); v[f.k] = st.list[f.k].filter(x => x.t.trim()).map(x => ({t: x.t.trim(), d: x.d})); continue; }
       if (f.type === 'image' || f.type === 'images') { v[f.k] = st.img[f.k]; continue; }
+      if (f.type === 'rich') { v[f.k] = A.sanitize(el.innerHTML); continue; }
       if (f.type === 'tags') { v[f.k] = el.value.split(/[,،]/).map(x => x.trim()).filter(Boolean); continue; }
       v[f.k] = f.type === 'check' ? el.checked : num ? (el.value.trim() === '' ? 0 : A.parseAmt(el.value)) : el.value.trim();
       if (num && isNaN(v[f.k])) { $('g-err').textContent = '«' + f.label + '» خاصو يكون رقم.'; return; }

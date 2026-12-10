@@ -1,7 +1,7 @@
 // ABRIDINO Finance (carried over from phase 1) + Settings & data management
 (() => {
 'use strict';
-const {$, esc, fmt, pad, today, curYM, daysIn, nextM, prevM, mLabel, dLabel, MON} = A;
+const {$, esc, fmt, pad, today, curYM, daysIn, nextM, prevM, mLabel, dLabel, dShort, MON} = A;
 const S = () => A.S;
 
 const DEFAULT_CATS = [
@@ -95,14 +95,22 @@ A.openTx = (kind, tx, preset) => {
       '<div class="chips" id="f-chips">' + cats(T.kind).map(c => '<button type="button" data-c="' + esc(c.id) + '" aria-pressed="' + (c.id === T.cat) + '">' + esc(c.name) + '</button>').join('') + '<button type="button" class="add" data-c="+">+ نوع جديد</button></div>' +
       '<label class="fld"><span>الوصف</span><input id="f-desc" maxlength="120" value="' + esc(T.desc) + '" placeholder="' + (T.kind === 'out' ? 'مثلا: غدا مع الفريق' : 'مثلا: مونطاج فيديو') + '"></label>' +
       '<div class="two"><label class="fld"><span>النهار</span><input id="f-date" type="date" value="' + esc(T.date) + '"></label><label class="fld"><span>ملاحظة</span><input id="f-note" maxlength="200" value="' + esc(T.note) + '"></label></div>' +
-      (T.debtId ? '' : '<label class="fld"><span>مرتبطة ب (سفر، خدمة، مشروع…)</span><select id="f-rel">' + A.relOptions(REL_TYPES).map(o => '<option value="' + esc(o[0]) + '"' + (o[0] === (T.rel || '') ? ' selected' : '') + '>' + esc(o[1]) + '</option>').join('') + '</select></label>') +
+      (T.debtId ? '' : '<label class="fld"><span>مرتبطة ب (سفر، خدمة، مشروع…)</span><select id="f-rel">' + A.relOptions(REL_TYPES).map(o => '<option value="' + esc(o[0]) + '"' + (o[0] === (T.rel || '') ? ' selected' : '') + '>' + esc(o[1]) + '</option>').join('') + '</select></label>') + tripBlock() +
       '<p class="err" id="f-err"></p><div class="acts">' + (tx ? '<button type="button" class="del" id="f-del">حيّد</button>' : '') + '<button type="button" id="f-x">رجع</button><button class="save">سجّل</button></div></form>');
     if (!tx) setTimeout(() => $('f-amt') && $('f-amt').focus(), 50);
     P.onclick = click; P.onsubmit = submit;
+    P.onchange = e => { if (e.target.id === 'f-rel') { keep(); draw(); } };
+    P.oninput = e => { if (e.target.id === 'f-fx') { const t = trip(), v = A.parseAmt(e.target.value); if (t && +t.rate && v > 0) $('f-amt').value = Math.round(v * t.rate * 100) / 100; } };
   };
-  const keep = () => { const a = $('f-amt'); if (a) { T.amount = a.value; T.desc = $('f-desc').value; T.note = $('f-note').value; T.date = $('f-date').value; if ($('f-rel')) T.rel = $('f-rel').value; } };
+  const trip = () => (T.rel || '').startsWith('trip:') ? A.get('trip', T.rel.slice(5)) : null;
+  const tripBlock = () => { const t = trip(); if (!t) return ''; const cur = t.cur && t.cur !== 'MAD' ? t.cur : '', fx = T.fx || {};
+    return '<div class="tripx"><div class="chips" id="f-tcat">' + A.TCAT.map(c => '<button type="button" data-tc="' + c[0] + '" aria-pressed="' + ((T.tcat || '') === c[0]) + '">' + c[1] + '</button>').join('') + '</div>' +
+      '<div class="two"><label class="fld"><span>المدينة</span><select id="f-city"><option value="">—</option>' + A.cityOpts(t.id).map(o => '<option value="' + esc(o[0]) + '"' + (o[0] === T.city ? ' selected' : '') + '>' + esc(o[1]) + '</option>').join('') + '</select></label>' +
+      (cur ? '<label class="fld"><span>المبلغ ب' + cur + (t.rate ? ' (1 = ' + t.rate + ' DH)' : '') + '</span><input id="f-fx" inputmode="decimal" value="' + esc(fx.amt || '') + '" placeholder="0 ' + cur + '"></label>' : '') + '</div></div>'; };
+  const keep = () => { const a = $('f-amt'); if (a) { T.amount = a.value; T.desc = $('f-desc').value; T.note = $('f-note').value; T.date = $('f-date').value; if ($('f-rel')) T.rel = $('f-rel').value; if ($('f-city')) T.city = $('f-city').value; const t = trip(); if ($('f-fx') && t) { const v = A.parseAmt($('f-fx').value); T.fx = v > 0 ? {cur: t.cur, amt: v, rate: +t.rate || 0} : null; } } };
   const click = async e => {
     const b = e.target.closest('button'); if (!b) return;
+    if (b.dataset.tc) { T.tcat = T.tcat === b.dataset.tc ? '' : b.dataset.tc; P.querySelectorAll('#f-tcat button').forEach(x => x.setAttribute('aria-pressed', x.dataset.tc === T.tcat)); return; }
     if (b.dataset.kind) { keep(); T.kind = b.dataset.kind; T.cat = (cats(T.kind)[0] || {}).id; draw(); }
     else if (b.dataset.c === '+') {
       keep();
@@ -123,6 +131,7 @@ A.openTx = (kind, tx, preset) => {
     if (!T.cat) { $('f-err').textContent = 'ختار النوع.'; return; }
     const rec = Object.assign({}, tx || {}, {id: tx ? tx.id : A.uid('t'), type: 'tx', kind: T.kind, amount: Math.round(a * 100) / 100, cat: T.cat, date: T.date || today(), desc: T.desc.trim(), note: T.note.trim(), rel: T.rel || ''});
     if (T.debtId) rec.debtId = T.debtId;
+    if (trip()) { rec.tcat = T.tcat || ''; rec.city = T.city || ''; rec.fx = T.fx || null; } else { delete rec.tcat; delete rec.city; delete rec.fx; }
     await A.save(rec); A.closeSheet();
     if (A.current().name === 'finance' && F.sub === 'month' && rec.date.slice(0, 7) !== F.m) F.m = rec.date.slice(0, 7);
     A.render(); A.toast(tx ? 'تبدلات' : 'تسجلات');
@@ -132,9 +141,10 @@ A.openTx = (kind, tx, preset) => {
 
 // ---------- Finance page ----------
 const F = A.fin = {m: curYM(), sub: 'month', q: '', k: 'all'};
-A.page('finance', {title: 'المالية', render() {
+A.page('finance', {title: 'المالية', render(arg) {
+  if (arg && arg.startsWith('m:') && F._arg !== arg) { F.m = arg.slice(2); F.sub = 'month'; } F._arg = arg;
   const m = F.m, subs = [['month', 'الشهر'], ['compare', 'المقارنة'], ['debts', 'الديون'], ['goals', 'الادخار']];
-  let h = A.head('المالية', F.sub === 'month' ? '<div class="mnav"><button data-fm="prev" aria-label="الشهر اللي فات">›</button><span>' + mLabel(m) + '</span><button data-fm="next" aria-label="الشهر الجاي">‹</button></div>' : '') +
+  let h = A.head('المالية', F.sub === 'month' ? '<div class="mnav"><button data-fm="prev" aria-label="الشهر اللي فات">→</button><span>' + mLabel(m) + '</span><button data-fm="next" aria-label="الشهر الجاي">←</button></div>' : '') +
     '<div class="quick" style="margin-bottom:10px"><button class="o" data-addtx="out">− صرفت</button><button class="i" data-addtx="in">+ دخلت</button></div>' +
     '<div class="seg">' + subs.map(s => '<button data-fsub="' + s[0] + '" aria-pressed="' + (F.sub === s[0]) + '">' + s[1] + '</button>').join('') + '</div>';
   if (F.sub === 'month') h += monthHtml(m);
@@ -161,10 +171,11 @@ function monthHtml(m) {
   return '<div class="card" style="margin-top:10px"><span class="mut sm">' + lbl + '</span><div class="big num' + (s.net < 0 ? ' out' : '') + '">' + fmt(s.net, true) + '</div>' +
     '<div class="grid2"><div class="kpi"><span class="l">دخلت</span><b class="num in">' + fmt(s.inc) + '</b></div><div class="kpi"><span class="l">صرفت</span><b class="num out">' + fmt(s.out) + '</b></div></div>' +
     (totB ? '<div style="margin-top:12px"><div class="spread mut sm"><span>الأنواع اللي عندها ميزانية</span><span class="num">' + fmt(inB) + ' / ' + fmt(totB) + '</span></div>' + A.meter(inB / totB * 100, meterCls(inB, totB)) + '</div>' : '') +
-    '<p class="note">' + ins + '</p></div>' + A.alertsHtml(m) +
+    '<p class="note">' + ins + '</p></div>' + A.alertsHtml(m) + insightsHtml(m) +
+    (L.some(t => t.kind === 'out') ? '<h2>المصاريف المتراكمة مقابل الشهر اللي فات</h2><div class="fig" dir="ltr"><svg data-chart="cum" role="img" aria-label="المصاريف المتراكمة"></svg></div><div class="legend"><span><i style="background:var(--coral)"></i>' + MON[+m.slice(5) - 1] + '</span><span><i style="background:var(--mut)"></i>' + MON[+prevM(m).slice(5) - 1] + '</span></div>' : '') +
     '<h2>المصاريف نهار بنهار</h2><div class="fig" dir="ltr"><svg data-chart="daily" role="img" aria-label="المصاريف اليومية"></svg></div>' +
     '<div class="legend"><span><i style="background:var(--coral)"></i>صرفت</span><span><i style="background:var(--teal);border-radius:50%"></i>دخلو فلوس</span></div>' +
-    '<h2>فين مشات الفلوس</h2>' + (br.length ? br.map(r => '<div class="cat"><span>' + esc(r.name) + '</span><span class="num">' + fmt(r.spent) + (r.budget ? ' <small>/ ' + fmt(r.budget) + '</small>' : '') + '</span>' + A.meter(r.budget ? r.spent / r.budget * 100 : (s.out ? r.spent / s.out * 100 : 0), r.budget ? meterCls(r.spent, r.budget) : '') + '</div>').join('') + '<p class="note">تقدر تحط ميزانية لكل نوع من «الإعدادات».</p>' : A.empty('ملي تسجل شي مصروف غادي يبان هنا.')) +
+    '<h2>فين مشات الفلوس</h2>' + (br.length ? br.map(r => '<div class="cat lnk" data-fcat="' + esc(r.id) + '" role="button" tabindex="0"><span>' + esc(r.name) + '</span><span class="num">' + fmt(r.spent) + (r.budget ? ' <small>/ ' + fmt(r.budget) + '</small>' : '') + '</span>' + A.meter(r.budget ? r.spent / r.budget * 100 : (s.out ? r.spent / s.out * 100 : 0), r.budget ? meterCls(r.spent, r.budget) : '') + '</div>').join('') + '<p class="note">تقدر تحط ميزانية لكل نوع من «الإعدادات».</p>' : A.empty('ملي تسجل شي مصروف غادي يبان هنا.')) +
     '<h2>الحركات</h2><input class="search" id="fq" type="search" placeholder="قلّب بالوصف، النوع ولا الملاحظة" value="' + esc(F.q) + '">' +
     '<div class="seg">' + [['all', 'الكل'], ['out', 'المصاريف'], ['in', 'الدخل']].map(k => '<button data-fk="' + k[0] + '" aria-pressed="' + (F.k === k[0]) + '">' + k[1] + '</button>').join('') + '</div><div id="txlist"></div>';
 }
@@ -216,6 +227,7 @@ function drawCharts() {
       for (let d = 1; d <= dim; d++) {
         const x = 4 + (d - 1) * bw, h = sp[d] / mx * (bot - top);
         if (h > 0) s += '<rect x="' + (x + bw * .15) + '" y="' + (bot - h) + '" width="' + Math.max(bw * .7, 1.5) + '" height="' + h + '" rx="2" fill="var(--coral)"/>';
+        if (sp[d] || gi[d]) { const dd = m + '-' + pad(d), top3 = monthTx(m).filter(t => t.date === dd && t.kind === 'out').sort((a, b) => b.amount - a.amount).slice(0, 3).map(t => (t.desc || catName(t.cat)) + ' ' + fmt(t.amount)); s += '<rect class="hit" x="' + x + '" y="' + top + '" width="' + bw + '" height="' + (bot - top + 14) + '" fill="transparent" data-tip="' + esc(dLabel(dd) + '|صرفت ' + fmt(sp[d]) + (gi[d] ? ' · دخلت ' + fmt(gi[d]) : '') + (top3.length ? '|' + top3.join('|') : '')) + '"/>'; }
         if (gi[d] > 0) s += '<circle cx="' + (x + bw / 2) + '" cy="' + (bot + 8) + '" r="3" fill="var(--teal)"/>';
         if (lab.includes(d)) s += '<text x="' + (x + bw / 2) + '" y="' + (H - 4) + '" text-anchor="middle">' + d + '</text>';
       }
@@ -223,7 +235,11 @@ function drawCharts() {
       if (mx > 1) s += '<text x="4" y="11">max ' + esc(fmt(mx)) + '</text>';
       svg.innerHTML = s;
     } else if (svg.dataset.chart === 'months') {
-      A.groupBars(svg, svg.dataset.months.split(',').map(m => { const v = sums(monthTx(m)); return {label: (+m.slice(5)) + '/' + m.slice(2, 4), a: v.inc, b: v.out}; }));
+      A.groupBars(svg, svg.dataset.months.split(',').map(m => { const v = sums(monthTx(m)); return {label: (+m.slice(5)) + '/' + m.slice(2, 4), a: v.inc, b: v.out, money: 1, tip: mLabel(m) + '|دخلت ' + fmt(v.inc) + '|صرفت ' + fmt(v.out) + '|الصافي ' + fmt(v.net, true), go: 'finance/m:' + m}; }));
+    } else if (svg.dataset.chart === 'cum') {
+      const m = F.m, pm = prevM(m), dim = daysIn(m), lim = m === curYM() ? new Date().getDate() : dim;
+      const cum = (mm, n) => { const L = monthTx(mm).filter(t => t.kind === 'out'); let acc = 0; return Array.from({length: n}, (_, i) => { acc += L.filter(t => +t.date.slice(8) === i + 1).reduce((a, t) => a + t.amount, 0); return acc; }); };
+      A.multiLine(svg, Array.from({length: dim}, (_, i) => i + 1), [{vals: cum(pm, daysIn(pm)).slice(0, dim), color: 'var(--mut)', dash: 1, name: MON[+pm.slice(5) - 1]}, {vals: cum(m, lim), color: 'var(--coral)', name: MON[+m.slice(5) - 1]}]);
     }
   });
 }
@@ -237,11 +253,38 @@ A.groupBars = (svg, data) => {
     if (ha) s += '<rect x="' + (two ? cx - bw - 1 : cx - bw / 2) + '" y="' + (bot - ha) + '" width="' + bw + '" height="' + ha + '" rx="3" fill="var(--teal)"/>';
     if (hb) s += '<rect x="' + (cx + 1) + '" y="' + (bot - hb) + '" width="' + bw + '" height="' + hb + '" rx="3" fill="var(--coral)"/>';
     s += '<text x="' + cx + '" y="' + (H - 6) + '" text-anchor="middle">' + esc(v.label) + '</text>';
+    if (v.tip) s += '<rect class="hit" x="' + (cx - gw / 2) + '" y="' + top + '" width="' + gw + '" height="' + (bot - top) + '" fill="transparent" data-tip="' + esc(v.tip) + '"' + (v.go ? ' data-goto="' + esc(v.go) + '"' : '') + '/>';
   });
   s += '<text x="4" y="11">max ' + esc(Number.isInteger(mx) && mx < 1000 && !data.some(v => v.money) ? mx : fmt(mx)) + '</text>';
   svg.innerHTML = s;
 };
 
+A.multiLine = (svg, labels, series) => {
+  const W = svg.clientWidth, H = svg.clientHeight; if (!W) return;
+  const mx = Math.max(1, ...series.flatMap(s => s.vals)), top = 16, bot = H - 22, gw = (W - 40) / Math.max(1, labels.length - 1), x = i => 20 + i * gw, y = v => bot - v / mx * (bot - top);
+  let s = '<line x1="4" x2="' + (W - 4) + '" y1="' + bot + '" y2="' + bot + '" stroke="var(--line)"/>';
+  series.forEach(se => { if (se.vals.length) s += '<path d="' + se.vals.map((v, i) => (i ? 'L' : 'M') + x(i) + ' ' + y(v)).join('') + '" fill="none" stroke="' + se.color + '" stroke-width="2.4" stroke-linejoin="round"' + (se.dash ? ' stroke-dasharray="4 4"' : '') + '/>'; });
+  labels.forEach((l, i) => { if (i === 0 || i === labels.length - 1 || (labels.length > 12 ? i % 5 === 4 : true)) s += '<text x="' + x(i) + '" y="' + (H - 4) + '" text-anchor="middle">' + esc(l) + '</text>';
+    s += '<rect class="hit" x="' + (x(i) - gw / 2) + '" y="' + top + '" width="' + gw + '" height="' + (bot - top) + '" fill="transparent" data-tip="' + esc(labels[i] + '|' + series.map(se => se.name + ': ' + (se.vals[i] != null ? fmt(se.vals[i]) : '—')).join('|')) + '"/>'; });
+  s += '<text x="4" y="11">' + esc(fmt(mx)) + '</text>';
+  svg.innerHTML = s;
+};
+// insights computed only from stored data
+function insightsHtml(m) {
+  const L = monthTx(m), pm = prevM(m), PL = monthTx(pm), s = sums(L), ps = sums(PL), out = [], cur = m === curYM();
+  const by = {}, pby = {}; L.filter(t => t.kind === 'out').forEach(t => by[t.cat] = (by[t.cat] || 0) + t.amount); PL.filter(t => t.kind === 'out').forEach(t => pby[t.cat] = (pby[t.cat] || 0) + t.amount);
+  const top = Object.entries(by).sort((a, b) => b[1] - a[1])[0];
+  if (top && s.out) out.push('أكثر نوع صرفتي فيه: <b>' + esc(catName(top[0])) + '</b> (' + Math.round(top[1] / s.out * 100) + '% من المصاريف)' + (pby[top[0]] ? ' · ' + (top[1] >= pby[top[0]] ? 'زاد ب ' : 'نقص ب ') + '<b class="num">' + fmt(Math.abs(top[1] - pby[top[0]])) + '</b> على ' + MON[+pm.slice(5) - 1] : ''));
+  const big = L.filter(t => t.kind === 'out').sort((a, b) => b.amount - a.amount)[0];
+  if (big) out.push('أكبر مصروف: <b>' + esc(big.desc || catName(big.cat)) + '</b> <b class="num">' + fmt(big.amount) + '</b> (' + dShort(big.date) + ')');
+  if (ps.out && s.out) { const el = cur ? new Date().getDate() : daysIn(m), pace = s.out / el, ppace = ps.out / daysIn(pm); out.push('المتوسط اليومي: <b class="num">' + fmt(pace) + '</b> مقابل <b class="num">' + fmt(ppace) + '</b> فالشهر اللي فات' + (pace > ppace * 1.1 ? ' <span class="out">(كتصرف كثر)</span>' : pace < ppace * .9 ? ' <span class="in">(كتصرف قل)</span>' : '')); }
+  const totB = cats('out').reduce((a, c) => a + (c.budget || 0), 0);
+  if (cur && totB) { const inB = L.filter(t => t.kind === 'out' && (cat(t.cat) || {}).budget).reduce((a, t) => a + t.amount, 0), left = daysIn(m) - new Date().getDate() + 1; out.push('باقي ليك فالميزانية <b class="num">' + fmt(Math.max(0, totB - inB)) + '</b>، يعني تقريبا <b class="num">' + fmt(Math.max(0, totB - inB) / left) + '</b> فالنهار حتى آخر الشهر.'); }
+  const ins = {}; L.filter(t => t.kind === 'in').forEach(t => { const k = t.rel ? A.relLabel(t.rel) || catName(t.cat) : catName(t.cat); ins[k] = (ins[k] || 0) + t.amount; });
+  const I = Object.entries(ins).sort((a, b) => b[1] - a[1]); if (I.length > 1) out.push('الدخل جا من: ' + I.slice(0, 3).map(([k, v]) => esc(k) + ' <b class="num">' + fmt(v) + '</b>').join('، '));
+  const fixed = L.filter(t => t.recurringId && t.kind === 'out').reduce((a, t) => a + t.amount, 0); if (fixed) out.push('المصاريف الثابتة (متكررة): <b class="num">' + fmt(fixed) + '</b>');
+  return out.length ? '<div class="card insights"><span class="mut sm">ملاحظات على ' + MON[+m.slice(5) - 1] + '</span><ul>' + out.map(x => '<li>' + x + '</li>').join('') + '</ul></div>' : '';
+}
 // ---------- finance forms ----------
 const catOptions = kind => cats(kind).map(c => [c.id, c.name]);
 function editCat(c, kind) {
@@ -363,5 +406,6 @@ document.addEventListener('click', e => {
   else if (b.id === 's-imp') $('file').click();
   else if (b.id === 's-csv') copyCsv();
 });
+document.addEventListener('click', e => { const c = e.target.closest('[data-fcat]'); if (!c) return; F.q = catName(c.dataset.fcat); F.k = 'out'; A.render(); setTimeout(() => { const l = $('fq'); if (l) l.scrollIntoView({behavior: 'smooth', block: 'start'}); }, 50); });
 document.addEventListener('input', e => { if (e.target.id === 'fq') { F.q = e.target.value; renderTxList(); } });
 })();

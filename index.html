@@ -7,27 +7,28 @@
 <meta name="description" content="ABRIDINO — PLAN YOUR PATH. مساحة شخصية للمهام، الفلوس، الأهداف، السفر، المحتوى والخدمة.">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
-<link rel="icon" href="assets/abridino-favicon.svg?v=2" type="image/svg+xml">
+<link rel="icon" href="assets/abridino-favicon.svg?v=3" type="image/svg+xml">
 <link rel="icon" href="icon-192.png" type="image/png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="ABRIDINO">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="theme-color" content="#111517">
-<link rel="stylesheet" href="styles.css?v=2">
+<meta name="theme-color" content="#001018">
+<link rel="stylesheet" href="styles.css?v=3">
 </head>
 <body>
 <aside class="side" aria-label="الأقسام">
-  <a href="#today" class="side-logo"><img src="assets/abridino-logo.svg?v=2" alt="ABRIDINO"></a>
+  <a href="#today" class="side-logo"><img src="assets/abridino-logo.svg?v=3" alt="ABRIDINO"></a>
+  <button class="side-search" data-palette><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><span>قلّب ولا كتب أمر</span><kbd>⌘K</kbd></button>
   <nav id="sidenav"></nav>
 </aside>
 
 <div class="shell">
   <header class="top wrap">
-    <a href="#today" class="logo"><img src="assets/abridino-logo.svg?v=2" alt="ABRIDINO"></a>
-    <button class="icbtn" data-nav="more" aria-label="كل الأقسام"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+    <a href="#today" class="logo"><img src="assets/abridino-logo.svg?v=3" alt="ABRIDINO"></a>
+    <div class="pacts"><button class="icbtn" data-palette aria-label="بحث شامل"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg></button><button class="icbtn" data-nav="more" aria-label="كل الأقسام"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button></div>
   </header>
-  <main class="wrap" id="view" aria-live="polite"></main>
+  <main class="wrap" id="view" aria-live="polite"><div class="skel" aria-hidden="true"><i class="s1"></i><i class="s2"></i><i class="s3"></i><i class="s4"></i><i class="s4"></i><i class="s3"></i></div></main>
 </div>
 
 <nav class="tabs" id="tabs" aria-label="الأقسام الرئيسية"></nav>
@@ -36,8 +37,9 @@
 <div class="toast" id="toast" role="status"><span id="tmsg"></span><button id="undo" hidden>رجّعها</button></div>
 <input type="file" id="file" accept=".json,application/json" hidden>
 
-<script src="store.js?v=2"></script>
-<script src="core.js?v=2"></script>
+<script src="store.js?v=3"></script>
+<script src="core.js?v=3"></script>
+<script src="ui.js?v=3"></script>
 <script>
   // build navigation from one list so sidebar, tabs and "more" stay consistent
   (function () {
@@ -46,9 +48,9 @@
     document.getElementById('tabs').innerHTML = A.TABS.map(function (k) { return '<button data-nav="' + k + '">' + A.icon(k) + '<span>' + short[k] + '</span></button>'; }).join('') + '<button data-nav="more">' + A.icon('more') + '<span>المزيد</span></button>';
   })();
 </script>
-<script src="finance.js?v=2"></script>
-<script src="modules.js?v=2"></script>
-<script src="travel.js?v=2"></script>
-<script src="insights.js?v=2"></script>
+<script src="finance.js?v=3"></script>
+<script src="modules.js?v=3"></script>
+<script src="travel.js?v=3"></script>
+<script src="insights.js?v=3"></script>
 </body>
 </html>

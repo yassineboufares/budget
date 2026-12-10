@@ -1,5 +1,5 @@
-const CACHE = 'abridino-v2';
-const FILES = ['./', './index.html', './styles.css', './store.js', './core.js', './finance.js', './modules.js', './travel.js', './insights.js', './manifest.webmanifest', './icon-180.png', './icon-192.png', './icon-512.png', './assets/abridino-logo.svg', './assets/abridino-favicon.svg', './assets/abridino-symbol.svg'];
+const CACHE = 'abridino-v3';
+const FILES = ['./', './index.html', './styles.css', './store.js', './core.js', './ui.js', './finance.js', './modules.js', './travel.js', './insights.js', './manifest.webmanifest', './icon-180.png', './icon-192.png', './icon-512.png', './assets/abridino-logo.svg', './assets/abridino-favicon.svg', './assets/abridino-symbol.svg'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));
