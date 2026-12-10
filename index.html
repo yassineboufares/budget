@@ -3,291 +3,43 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>الميزانية ديالي</title>
+<title>ABRIDINO</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
-<link rel="icon" href="icon-192.png">
+<link rel="icon" href="assets/abridino-favicon.svg" type="image/svg+xml">
+<link rel="icon" href="icon-192.png" type="image/png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="الميزانية">
-<meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#0d1416" media="(prefers-color-scheme: dark)">
-<style>
-/* VOICE: هادئ، دقيق، بحال كارني ديال الحسابات ديال بنك
-   IDEA: كارني الجيب ديال الفلوس: صفحة لكل شهر، سطر لكل نهار
-   PICTURE: الرقم الكبير ديال الباقي + رسم المصاريف يومية
-   COLOUR and TYPE: أبيض، حبر غامق، أخضر بترولي واحد، أحمر للصرف؛ IBM Plex Sans Arabic
-   LAYOUT: عمود واحد للتيليفون، زر الزيادة لتحت */
-:root{color-scheme:light dark;--bg:#fff;--ink:#14161a;--mut:#5b646d;--teal:#0b5d63;--red:#b3261e;--rule:#e2e6e8;--card:#f3f7f7;--tint:#e3f0f0}
-@media (prefers-color-scheme:dark){:root{--bg:#0d1416;--ink:#e7eef0;--mut:#93a4a9;--teal:#5cbcc2;--red:#f0897f;--rule:#223139;--card:#131f27;--tint:#15343a}}
-*{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 -apple-system,"SF Arabic","Geeza Pro",system-ui,sans-serif;overflow-x:clip;padding:env(safe-area-inset-top) env(safe-area-inset-right) 110px env(safe-area-inset-left);-webkit-tap-highlight-color:transparent}
-.wrap{max-width:640px;margin:0 auto;padding:0 16px}
-.num{direction:ltr;unicode-bidi:isolate;white-space:nowrap;font-variant-numeric:tabular-nums}
-.in{color:var(--teal)}.out{color:var(--red)}
-h2{font-size:18px;margin:28px 0 10px;font-weight:700}
-button{font:inherit;color:inherit;cursor:pointer}
-button:focus-visible,input:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-</style>
+<meta name="apple-mobile-web-app-title" content="ABRIDINO">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#111517">
+<link rel="stylesheet" href="styles.css">
 </head>
 <body>
-<style>
-.top{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:14px 0 6px}
-.top h1{font-size:20px;margin:0;font-weight:700}
-.nav{display:flex;align-items:center;gap:4px}
-.nav button{width:44px;height:44px;border:1px solid var(--rule);background:var(--bg);border-radius:12px;font-size:20px}
-.nav span{min-width:110px;text-align:center;font-weight:500}
-.st{font-size:13px;color:var(--mut);margin:0 0 8px}
-</style>
 <div class="wrap">
-<header class="top">
-<h1>الميزانية ديالي</h1>
-<div class="nav"><button id="next" aria-label="الشهر الجاي">›</button><span id="mlabel"></span><button id="prev" aria-label="الشهر اللي فات">‹</button></div>
-</header>
-<p class="st" id="status">كنحمّل…</p>
+  <header class="top">
+    <img src="assets/abridino-logo.svg" alt="ABRIDINO">
+    <span class="mut" id="today-label" style="font-size:14px"></span>
+  </header>
 </div>
 
-<style>
-.hero{background:var(--card);border-radius:20px;padding:20px}
-.hero .lbl{color:var(--mut);font-size:14px}
-.big{font-size:clamp(36px,11vw,52px);font-weight:700;line-height:1.05;margin:4px 0 14px}
-.split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
-.split div{background:var(--bg);border-radius:14px;padding:10px 12px}
-.split b{display:block;font-size:20px}
-.meter{height:8px;background:var(--tint);border-radius:8px;margin:14px 0 6px;overflow:hidden}
-.meter i{display:block;height:100%;background:var(--red);border-radius:8px;width:0}
-.note{font-size:14px;color:var(--mut);margin:6px 0 0}
-.note b{color:var(--ink)}
-</style>
-<div class="wrap">
-<section class="hero">
-<div class="lbl" id="netlbl">الباقي هاد الشهر</div>
-<div class="big num" id="net">0 DH</div>
-<div class="split">
-<div><span class="lbl">دخلت</span><b class="num in" id="inc">0 DH</b></div>
-<div><span class="lbl">صرفت</span><b class="num out" id="exp">0 DH</b></div>
-</div>
-<div class="meter" aria-hidden="true"><i id="meter"></i></div>
-<p class="note" id="insight"></p>
-</section>
-</div>
+<main class="wrap">
+  <section class="view" id="v-today"></section>
+  <section class="view" id="v-finance" hidden></section>
+  <section class="view" id="v-settings" hidden></section>
+</main>
 
-<style>
-.fig{position:relative;height:170px;margin-top:6px}
-.fig>svg{position:absolute;inset:0;width:100%;height:100%}
-.fig text{font:12px -apple-system,"SF Arabic","Geeza Pro",sans-serif;fill:var(--mut)}
-.legend{display:flex;gap:16px;font-size:13px;color:var(--mut);margin-top:4px}
-.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-inline-end:6px;vertical-align:-1px}
-</style>
-<div class="wrap">
-<h2>المصاريف نهار بنهار</h2>
-<div class="fig" dir="ltr"><svg id="chart" role="img" aria-label="رسم المصاريف ديال كل نهار فهاد الشهر"></svg></div>
-<div class="legend"><span><i style="background:var(--red)"></i>شحال صرفت</span><span><i style="background:var(--teal);border-radius:50%"></i>نهار دخلو فيه فلوس</span></div>
-</div>
+<nav class="tabs" aria-label="الأقسام">
+  <button data-v="today"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>اليوم</button>
+  <button data-v="finance"><svg viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="13" rx="3"/><path d="M2 10h20M16 15h2"/></svg>المالية</button>
+  <button data-v="settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>الإعدادات</button>
+</nav>
 
-<style>
-.cats{display:grid;gap:10px}
-.cat{display:grid;grid-template-columns:7em minmax(0,1fr) auto;align-items:center;gap:10px;font-size:15px}
-.cat .bar{height:10px;background:var(--tint);border-radius:6px;overflow:hidden}
-.cat .bar i{display:block;height:100%;background:var(--red);border-radius:6px}
-.empty{color:var(--mut);font-size:15px;padding:14px;border:1px dashed var(--rule);border-radius:14px;text-align:center}
-</style>
-<div class="wrap">
-<h2>فين مشات الفلوس</h2>
-<div class="cats" id="cats"></div>
-</div>
-
-<style>
-.day{margin-bottom:14px}
-.dh{display:flex;justify-content:space-between;font-size:14px;color:var(--mut);padding:6px 2px;border-bottom:1px solid var(--rule)}
-.row{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;min-height:52px;padding:8px 2px;border:0;border-bottom:1px solid var(--rule);background:none;text-align:start}
-.row .t{display:flex;flex-direction:column}
-.row small{color:var(--mut);font-size:13px}
-.row .num{font-weight:600}
-</style>
-<div class="wrap">
-<h2>التفاصيل</h2>
-<div id="days"></div>
-</div>
-
-<style>
-.hist{display:grid;gap:6px}
-.hist button{display:flex;justify-content:space-between;align-items:center;min-height:48px;padding:8px 14px;background:var(--card);border:0;border-radius:12px;text-align:start}
-.hist button[aria-current=true]{outline:2px solid var(--teal)}
-.tools{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
-.tools button{min-height:44px;padding:0 14px;border:1px solid var(--rule);background:var(--bg);border-radius:12px;font-size:14px}
-</style>
-<div class="wrap">
-<h2>الشهور</h2>
-<div class="hist" id="hist"></div>
-<h2>النسخة الاحتياطية</h2>
-<p class="st" id="bk"></p>
-<div class="tools"><button id="exp">خرّج نسخة احتياطية</button><button id="imp">رجّع من نسخة</button><button id="csv">نسخ الحسابات (CSV)</button></div>
+<div class="sheet" id="sheet" role="dialog" aria-modal="true"><div class="panel" id="panel"></div></div>
+<div class="toast" id="toast" role="status"><span id="tmsg"></span><button id="undo" hidden>رجّعها</button></div>
 <input type="file" id="file" accept=".json,application/json" hidden>
-</div>
 
-<style>
-.fab{position:fixed;bottom:calc(18px + env(safe-area-inset-bottom));inset-inline:16px;max-width:608px;margin:0 auto;display:grid;grid-template-columns:1fr 1fr;gap:10px;z-index:5}
-.fab button{height:56px;border:0;border-radius:16px;font-size:17px;font-weight:700;color:#fff;box-shadow:0 6px 20px rgb(0 0 0/.18)}
-.fab .o{background:#b3261e}.fab .i{background:#0b5d63}
-.sheet{position:fixed;inset:0;background:rgb(0 0 0/.4);display:none;align-items:flex-end;justify-content:center;z-index:10}
-.sheet.open{display:flex}
-.panel{background:var(--bg);width:100%;max-width:640px;border-radius:22px 22px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom));max-height:92vh;overflow:auto;animation:up .2s ease-out}
-@keyframes up{from{transform:translateY(40px);opacity:.4}}
-.seg{display:grid;grid-template-columns:1fr 1fr;background:var(--card);border-radius:14px;padding:4px;margin-bottom:14px}
-.seg button{height:44px;border:0;border-radius:10px;background:none;font-weight:600}
-.seg button[aria-pressed=true]{background:var(--bg);box-shadow:0 1px 4px rgb(0 0 0/.12)}
-.amt{width:100%;font:700 34px -apple-system,"SF Arabic","Geeza Pro",sans-serif;text-align:center;border:0;border-bottom:2px solid var(--rule);background:none;color:var(--ink);padding:6px;direction:ltr}
-.chips{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
-.chips button{min-height:40px;padding:0 14px;border:1px solid var(--rule);border-radius:20px;background:var(--bg);font-size:15px}
-.chips button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-.f{display:grid;grid-template-columns:minmax(0,1fr) 10em;gap:10px}
-.f input{height:48px;font:16px -apple-system,"SF Arabic","Geeza Pro",sans-serif;border:1px solid var(--rule);border-radius:12px;padding:0 12px;background:var(--bg);color:var(--ink);width:100%}
-.acts{display:flex;gap:10px;margin-top:16px}
-.acts button{flex:1;height:52px;border-radius:14px;border:1px solid var(--rule);background:var(--bg);font-weight:600}
-.acts .save{background:var(--teal);color:var(--bg);border:0}
-.acts .del{color:var(--red);flex:.6}
-.err{color:var(--red);font-size:14px;min-height:1.3em;margin:6px 0 0;text-align:center}
-.toast{position:fixed;bottom:calc(90px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;display:none;gap:14px;align-items:center;z-index:20;font-size:15px}
-.toast.show{display:flex}.toast button{background:none;border:0;color:inherit;font-weight:700;text-decoration:underline;min-height:36px}
-</style>
-<div class="fab"><button class="o" id="addOut">− صرفت</button><button class="i" id="addIn">+ دخلت</button></div>
-
-<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="stitle">
-<form class="panel" id="form" novalidate>
-<h2 id="stitle" style="margin-top:0">زيد حركة</h2>
-<div class="seg"><button type="button" data-t="out" aria-pressed="true">صرفت</button><button type="button" data-t="in" aria-pressed="false">دخلت</button></div>
-<input class="amt" id="amount" inputmode="decimal" placeholder="0 DH" autocomplete="off" aria-label="المبلغ بالدرهم">
-<div class="chips" id="chips"></div>
-<div class="f"><input id="note" placeholder="ملاحظة (اختياري)" aria-label="ملاحظة" maxlength="80"><input id="date" type="date" aria-label="النهار"></div>
-<p class="err" id="err"></p>
-<div class="acts"><button type="button" class="del" id="del" hidden>حيّد</button><button type="button" id="cancel">رجع</button><button type="submit" class="save">سجّل</button></div>
-</form>
-</div>
-<div class="toast" id="toast"><span id="tmsg"></span><button id="undo">رجّعها</button></div>
-
-<script>
-{
-const MON=['يناير','فبراير','مارس','أبريل','ماي','يونيو','يوليوز','غشت','شتنبر','أكتوبر','نونبر','دجنبر'];
-const DAYS=['الحد','الثنين','الثلاثا','لاربع','الخميس','الجمعة','السبت'];
-const CATS={out:[['food','ماكلة وتقدية'],['rent','الكرا'],['bills','الما والضو'],['phone','تيليفون وأنترنيت'],['move','تنقل وليصانص'],['gear','معدات الخدمة'],['clothes','حوايج'],['health','صحة'],['fun','خرجات وقهوة'],['family','العائلة'],['other','أخرى']],
- in:[['client','خدمة مع كليان'],['salary','خلصة'],['gift','هدية / مساعدة'],['other','أخرى']]};
-const catName=(t,c)=>(CATS[t].find(x=>x[0]===c)||[0,'أخرى'])[1];
-const $=id=>document.getElementById(id);
-const pad=n=>String(n).padStart(2,'0');
-const iso=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
-const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const fmt=(n,sign)=>{const v=Math.round(Math.abs(n)*100)/100;const s=v.toLocaleString('fr-FR',{maximumFractionDigits:2}).replace(/ | /g,' ');return (sign?(n>0?'+':n<0?'−':''):(n<0?'−':''))+s+' DH'};
-const LS='budget-v1';
-let items=[];
-try{items=JSON.parse(localStorage.getItem(LS)||'[]')}catch(e){items=[]}
-const saveLocal=()=>{try{localStorage.setItem(LS,JSON.stringify(items))}catch(e){}};
-const now=new Date();let Y=now.getFullYear(),M=now.getMonth();
-const key=(y,m)=>y+'-'+pad(m+1);
-
-function render(){
- const k=key(Y,M),mi=items.filter(x=>x.d.slice(0,7)===k);
- $('mlabel').textContent=MON[M]+' '+Y;
- let inc=0,out=0;mi.forEach(x=>x.t==='in'?inc+=x.a:out+=x.a);
- const net=inc-out;
- $('inc').textContent=fmt(inc);$('exp').textContent=fmt(out);
- $('net').textContent=fmt(net,true);$('net').className='big num '+(net<0?'out':'');
- $('meter').style.width=(inc>0?Math.min(100,out/inc*100):(out>0?100:0))+'%';
- const dim=new Date(Y,M+1,0).getDate(),isCur=Y===now.getFullYear()&&M===now.getMonth(),past=new Date(Y,M+1,1)<=now;
- let ins='';
- if(!mi.length)ins='مازال ماسجلتي والو فهاد الشهر.';
- else if(past){$('netlbl').textContent='النتيجة ديال '+MON[M];ins=net>=0?'وفّرتي <b class="num">'+fmt(net)+'</b> فهاد الشهر. '+(inc?'يعني '+Math.round(net/inc*100)+'% من الدخل.':''):'صرفتي كثر من داكشي اللي دخل ب<b class="num">'+fmt(-net)+'</b>.'}
- else if(isCur){$('netlbl').textContent='الباقي هاد الشهر حتى لدابا';const el=now.getDate(),avg=out/el,proj=inc-avg*dim;
-  ins='كتصرف فالمتوسط <b class="num">'+fmt(avg)+'</b> فالنهار. إلا بقيتي هكا، آخر الشهر غادي يبقى ليك تقريبا <b class="num">'+fmt(proj,true)+'</b>.'+(inc>0&&out/inc>.8?' <span class="out">رد البال: صرفتي '+Math.round(out/inc*100)+'% من الدخل.</span>':'')}
- else{$('netlbl').textContent='المبرمج ل'+MON[M];ins='هادا شهر مازال ماجاش.'}
- if(!isCur&&!past&&mi.length===0)ins='هادا شهر مازال ماجاش.';
- $('insight').innerHTML=ins;
- // categories
- const by={};mi.filter(x=>x.t==='out').forEach(x=>by[x.c]=(by[x.c]||0)+x.a);
- const cs=Object.entries(by).sort((a,b)=>b[1]-a[1]);
- $('cats').innerHTML=cs.length?cs.map(([c,v])=>'<div class="cat"><span>'+esc(catName('out',c))+'</span><span class="bar"><i style="width:'+(v/cs[0][1]*100)+'%"></i></span><span class="num">'+fmt(v)+' · '+Math.round(v/out*100)+'%</span></div>').join(''):'<div class="empty">ملي تسجل شي مصروف غادي يبان هنا فين مشات الفلوس.</div>';
- // days
- const g={};mi.forEach(x=>(g[x.d]=g[x.d]||[]).push(x));
- const ds=Object.keys(g).sort().reverse();
- $('days').innerHTML=ds.length?ds.map(d=>{const L=g[d].sort((a,b)=>b.ts-a.ts),dn=L.reduce((s,x)=>s+(x.t==='in'?x.a:-x.a),0),dt=new Date(+d.slice(0,4),+d.slice(5,7)-1,+d.slice(8));
-  return '<div class="day"><div class="dh"><span>'+DAYS[dt.getDay()]+' '+dt.getDate()+' '+MON[dt.getMonth()]+(d===iso(now)?' · اليوم':'')+'</span><span class="num">'+fmt(dn,true)+'</span></div>'+
-  L.map(x=>'<button class="row" data-id="'+esc(x.id)+'"><span class="t"><span>'+esc(catName(x.t,x.c))+'</span>'+(x.n?'<small>'+esc(x.n)+'</small>':'')+'</span><span class="num '+x.t+'">'+(x.t==='in'?'+':'−')+fmt(x.a)+'</span></button>').join('')+'</div>'}).join(''):'<div class="empty">ورك على «صرفت» ولا «دخلت» لتحت باش تبدا.</div>';
- // history
- const ms={};items.forEach(x=>{const m=x.d.slice(0,7);ms[m]=(ms[m]||0)+(x.t==='in'?x.a:-x.a)});ms[key(now.getFullYear(),now.getMonth())]??=0;
- $('hist').innerHTML=Object.keys(ms).sort().reverse().map(m=>'<button data-m="'+m+'" aria-current="'+(m===k)+'"><span>'+MON[+m.slice(5)-1]+' '+m.slice(0,4)+'</span><span class="num '+(ms[m]<0?'out':'in')+'">'+fmt(ms[m],true)+'</span></button>').join('');
- draw();
-}
-
-const svg=$('chart');
-function draw(){
- const W=svg.clientWidth,H=svg.clientHeight;if(!W)return;
- const k=key(Y,M),dim=new Date(Y,M+1,0).getDate(),sp=Array(dim+1).fill(0),gi=Array(dim+1).fill(0);
- items.forEach(x=>{if(x.d.slice(0,7)===k){const d=+x.d.slice(8);x.t==='out'?sp[d]+=x.a:gi[d]+=x.a}});
- const mx=Math.max(...sp,1),pl=6,pr=6,top=18,bot=H-34,bw=(W-pl-pr)/dim;
- let s='<line x1="'+pl+'" x2="'+(W-pr)+'" y1="'+bot+'" y2="'+bot+'" stroke="var(--rule)"/>';
- for(let d=1;d<=dim;d++){const x=pl+(d-1)*bw,h=sp[d]/mx*(bot-top);
-  if(h>0)s+='<rect x="'+(x+bw*.15)+'" y="'+(bot-h)+'" width="'+Math.max(bw*.7,1.5)+'" height="'+h+'" rx="2" fill="var(--red)"/>';
-  if(gi[d]>0)s+='<circle cx="'+(x+bw/2)+'" cy="'+(bot+9)+'" r="3.5" fill="var(--teal)"/>';
-  const lab=W<520?[1,10,20,dim]:[1,5,10,15,20,25,dim];
-  if(lab.includes(d))s+='<text x="'+(x+bw/2)+'" y="'+(H-6)+'" text-anchor="middle">'+d+'</text>'}
- if(Y===now.getFullYear()&&M===now.getMonth()){const x=pl+(now.getDate()-.5)*bw;s+='<line x1="'+x+'" x2="'+x+'" y1="'+top+'" y2="'+bot+'" stroke="var(--teal)" stroke-dasharray="3 3"/>'}
- if(mx>1)s+='<text x="'+pl+'" y="12">أكبر نهار: '+esc(fmt(mx))+'</text>';
- svg.innerHTML=s;
-}
-const ro=new ResizeObserver(draw);ro.observe(svg);
-
-// sheet
-let T='out',C='food',editing=null,last=null;
-function chips(){$('chips').innerHTML=CATS[T].map(([c,n])=>'<button type="button" data-c="'+c+'" aria-pressed="'+(c===C)+'">'+n+'</button>').join('');
- document.querySelectorAll('.seg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===T))}
-function open(t,it){editing=it||null;T=it?it.t:t;C=it?it.c:CATS[T][0][0];chips();
- $('amount').value=it?String(it.a):'';$('note').value=it?it.n||'':'';
- const isCur=Y===now.getFullYear()&&M===now.getMonth();$('date').value=it?it.d:(isCur?iso(now):key(Y,M)+'-01');
- $('stitle').textContent=it?'بدّل الحركة':'زيد حركة';$('del').hidden=!it;$('err').textContent='';
- $('sheet').classList.add('open');setTimeout(()=>$('amount').focus(),60)}
-const close=()=>$('sheet').classList.remove('open');
-$('addOut').onclick=()=>open('out');$('addIn').onclick=()=>open('in');
-$('cancel').onclick=close;$('sheet').onclick=e=>{if(e.target===$('sheet'))close()};
-document.querySelector('.seg').onclick=e=>{const b=e.target.closest('button');if(!b)return;T=b.dataset.t;C=CATS[T][0][0];chips()};
-$('chips').onclick=e=>{const b=e.target.closest('button');if(!b)return;C=b.dataset.c;chips()};
-
-function put(it){const i=items.findIndex(x=>x.id===it.id);i<0?items.push(it):items[i]=it;saveLocal();render();}
-function rm(id){items=items.filter(x=>x.id!==id);saveLocal();render();}
-$('form').onsubmit=e=>{e.preventDefault();
- const a=parseFloat($('amount').value.replace(/\s/g,'').replace(',','.'));
- if(!(a>0)){$('err').textContent='كتب المبلغ (رقم كبر من 0).';return}
- const d=$('date').value||iso(now);
- const it={id:editing?editing.id:'t'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),t:T,a:Math.round(a*100)/100,c:C,n:$('note').value.trim().slice(0,80),d,ts:editing?editing.ts:Date.now()};
-  put(it);close();if(d.slice(0,7)!==key(Y,M)){Y=+d.slice(0,4);M=+d.slice(5,7)-1;render()}};
-$('del').onclick=()=>{if(!editing)return;last=editing;rm(editing.id);close();toast('تحيدات')};
-$('days').onclick=e=>{const b=e.target.closest('.row');if(!b)return;const it=items.find(x=>x.id===b.dataset.id);if(it)open(it.t,it)};
-$('hist').onclick=e=>{const b=e.target.closest('button');if(!b)return;Y=+b.dataset.m.slice(0,4);M=+b.dataset.m.slice(5)-1;render();scrollTo({top:0,behavior:'smooth'})};
-$('prev').onclick=()=>{if(--M<0){M=11;Y--}render()};
-$('next').onclick=()=>{if(++M>11){M=0;Y++}render()};
-let tt;function toast(m){$('tmsg').textContent=m;$('toast').classList.add('show');clearTimeout(tt);tt=setTimeout(()=>$('toast').classList.remove('show'),5000)}
-$('undo').onclick=()=>{if(last){put(last);last=null}$('toast').classList.remove('show')};
-$('csv').onclick=async()=>{const rows=[['date','type','category','amount','note']].concat(items.slice().sort((a,b)=>a.d<b.d?-1:1).map(x=>[x.d,x.t==='in'?'دخل':'صرف',catName(x.t,x.c),x.a,'"'+(x.n||'').replace(/"/g,'""')+'"']));
- try{await navigator.clipboard.writeText(rows.map(r=>r.join(',')).join('\n'));toast('تنسخات، لصقها فين بغيتي')}catch(e){toast('ماقدرتش ننسخ')}};
-document.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
-
-function status(){$('status').textContent='محفوظ فهاد التيليفون، كيخدم حتى بلا انترنيت.';
- let b=null;try{b=localStorage.getItem('budget-backup')}catch(e){}
- $('bk').textContent=b?'آخر نسخة احتياطية: '+b+'. ديرها مرة فالشهر على الأقل.':'مازال ما درتي حتى نسخة. سجلها ففيشي (Fichiers / iCloud) باش ماتضيعش الحسابات إلا تبدل التيليفون.'}
-$('exp').onclick=async()=>{const name='budget-'+iso(new Date())+'.json',blob=new Blob([JSON.stringify({v:1,items},null,1)],{type:'application/json'});
- try{const f=new File([blob],name,{type:'application/json'});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f]})}
-  else{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}
-  try{localStorage.setItem('budget-backup',iso(new Date()))}catch(e){}status();toast('النسخة واجدة')}catch(e){if(e.name!=='AbortError')toast('ماقدرتش نخرج النسخة')}};
-$('imp').onclick=()=>$('file').click();
-$('file').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
- try{const j=JSON.parse(await f.text()),arr=(j.items||j).filter(x=>x&&x.id&&x.d&&(x.t==='in'||x.t==='out')&&x.a>0);
-  const have=new Set(items.map(x=>x.id));let n=0;arr.forEach(x=>{if(!have.has(x.id)){items.push({id:String(x.id),t:x.t,a:+x.a,c:String(x.c||'other'),n:String(x.n||'').slice(0,80),d:String(x.d).slice(0,10),ts:+x.ts||0});n++}});
-  saveLocal();render();toast('تزادو '+n+' حركة')}catch(err){toast('هاد الفيشي ماشي نسخة صحيحة')}};
-render();status();
-try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
-if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
-}
-</script>
+<script src="store.js"></script>
+<script src="app.js"></script>
 </body>
 </html>
